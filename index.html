@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>번쩍! 회로 구조대</title>
+<meta name="description" content="전지·전구·스위치·전자석을 이어 마을에 불을 켜는 28단계 전기 회로 게임">
+<meta property="og:type" content="website">
+<meta property="og:title" content="번쩍! 회로 구조대">
+<meta property="og:description" content="전지·전구·스위치·전자석을 이어 마을에 불을 켜는 28단계 전기 회로 게임">
+<meta property="og:image" content="https://emelmusekor.github.io/shots/circuit-rescue.webp">
+<meta property="og:url" content="https://emelmusekor.github.io/circuit-rescue/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1438'/%3E%3Cpath d='M18 2 7 18h8l-3 12 13-17h-8z' fill='%23ffd23f' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#080c24;color:#fff;font-family:'Jua','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -30,9 +37,9 @@ button{font-family:inherit;color:#fff;border:0;cursor:pointer}
 #map{background:linear-gradient(#0a0e2c,#2a2d68)}
 #mapTop{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
 #mapTop .ttl{font-size:clamp(20px,3.4vw,32px);font-weight:900;color:#ffe680;text-shadow:0 0 10px #ff9a1f;margin-right:auto}
-#orb{position:fixed;right:5vw;top:9vh;width:clamp(40px,7vw,80px);aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:.8}
-#badges{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 6px}
-.bdg{font-size:13px;padding:.2em .8em;border-radius:999px;background:rgba(255,255,255,.08);color:#7e86b8;border:2px dashed rgba(255,255,255,.2)}
+#orb{position:fixed;right:5vw;top:9vh;width:clamp(40px,7vw,80px);aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:.8;z-index:0}
+#badges{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 6px;position:relative;z-index:1}
+.bdg{font-size:13px;padding:.2em .8em;border-radius:999px;background:rgba(255,255,255,.08);color:#aab3e0;border:2px dashed rgba(255,255,255,.25)}
 .bdg.on{background:#ffe680;color:#3a2100;border:2px solid #fff;box-shadow:0 0 12px #ffd23f}
 #bands{flex:1;overflow:auto;padding:4px 12px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 .band{border-radius:22px;padding:10px 12px 14px;background:rgba(8,10,40,.55);border:2px solid rgba(255,255,255,.14);position:relative}
@@ -111,7 +118,7 @@ button{font-family:inherit;color:#fff;border:0;cursor:pointer}
 </div>
 
 <div id="map" class="scr hide">
-  <div id="mapTop"><button class="sq" id="mapBack">←</button><span class="ttl">출동 지도</span><span class="chip" id="starTot">★ 0</span></div>
+  <div id="mapTop"><button class="sq" id="mapBack" aria-label="시작 화면으로">←</button><span class="ttl">출동 지도</span><span class="chip" id="starTot">★ 0</span></div>
   <div id="orb"></div>
   <div id="badges"></div>
   <div id="bands"></div>
@@ -119,10 +126,10 @@ button{font-family:inherit;color:#fff;border:0;cursor:pointer}
 
 <div id="game" class="scr hide">
   <div id="hud">
-    <button class="sq" id="gBack">←</button>
+    <button class="sq" id="gBack" aria-label="지도로">←</button>
     <span class="nm" id="gName"></span>
     <button class="sq" id="gHint">힌트</button>
-    <button class="sq" id="gSnd">♪</button>
+    <button class="sq" id="gSnd" aria-label="소리">♪</button>
     <div id="bars">
       <span class="lab">시간</span><div class="bar" id="tBar"><i></i></div>
       <span id="chipClip" class="hide"></span>
@@ -137,8 +144,8 @@ button{font-family:inherit;color:#fff;border:0;cursor:pointer}
 <div id="res" class="hide"><div id="resCard"><div id="resT"></div><div id="resS"></div><div id="resM"></div><div id="resB"></div></div></div>
 <div id="toast"></div>
 
-<script src="engine.js"></script>
-<script src="stages.js"></script>
-<script src="game.js"></script>
+<script src="engine.js?v=2"></script>
+<script src="stages.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

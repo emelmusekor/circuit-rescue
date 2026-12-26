@@ -133,7 +133,23 @@
     }
     $('gName').textContent = s.n + '. ' + s.name; $('gSnd').style.opacity = save.sound ? 1 : .4;
     show('game'); $('res').classList.add('hide');
+    if (!Q.auto) toast(goalText(s), 3200);
+    if (s.n === 1 && !stars(0)) G.hintT = 1e6;
     if (G.mode === 'safety' && Q.auto) { G.autoT = 1; }
+  }
+
+  function goalText(s) {
+    if (s.type === 'safety') return '위험하거나 전기를 낭비하는 곳을 눌러요';
+    if (s.n === 1) return '전선을 끌어 전지와 전구를 이어요';
+    if (s.prePieces.length) return '고장 난 곳을 찾아 고쳐요';
+    if (s.fixedPieces.some(function (p) { return p.role === 'decoy'; })) return '빈 방 불은 끄고, 남은 방 불을 켜요';
+    if (s.clips) return '전자석에 클립 ' + s.clips + '개를 붙여요';
+    var b = s.targets.filter(function (p) { return p.t === 'bulb'; }), c = s.targets.filter(function (p) { return p.t === 'coil'; });
+    if (c.length) return (c.length > 1 ? '전자석마다 ' : '전자석에 ') + '클립 ' + c[0].need + '개를 붙' + (b.length ? '이고 전구를 켜요' : '여요');
+    var hi = b.filter(function (p) { return p.need === 3; }).length, n = b.length > 1 ? '전구 ' + b.length + '개를 ' : '전구를 ';
+    if (hi === b.length) return n + '아주 밝게 켜요';
+    if (hi) return n + '켜요. 점 세 개는 아주 밝게!';
+    return b.every(function (p) { return p.need === 1; }) ? n + (b.length > 1 ? '모두 켜요' : '켜요') : n + (b.length > 1 ? '환하게 켜요' : '켜요');
   }
 
   function buildTray() {
@@ -223,6 +239,7 @@
   }
   function tapCell(i, tool) {
     var p = G.st.cells[i];
+    if (p && p.t === 'wire' && !p.fixed && tool !== 'wire' && (G.inv[tool] || 0) > 0) { removeAt(i); if (place(i, tool)) sfx('place'); return; } // 전선 자리에 바로 부품 끼우기
     if (G.s.blocked[i]) { sfx('err'); return; }
     if (!p) { if (tool === 'rot' || tool === 'erase') return; if (place(i, tool)) sfx(tool === 'wire' ? 'tick' : 'place'); return; }
     if (p.fixed) {
@@ -231,8 +248,13 @@
     }
     if (tool === 'erase') { if (removeAt(i)) sfx('tick'); return; }
     if (tool === 'rot') { rotate(p); G.dirty = true; sfx('rot'); return; }
-    if (tool === 'wire') { return; }
+    if (tool === 'wire' && p.t === 'wire') { if (removeAt(i)) sfx('tick'); return; }
     if (p.t === 'sw') { p.on = !p.on; G.dirty = true; sfx('sw'); } else if (p.t !== 'wire') { rotate(p); G.dirty = true; sfx('rot'); }
+  }
+  function alignTo(i, d) { // 전선을 잇는 쪽으로 놓인 부품 방향 맞추기(이미 이어진 부품은 그대로)
+    var p = G.st.cells[i]; if (!p || p.fixed || p.t === 'wire' || E.hasTerm(p, d)) return;
+    for (var k = 0; k < 4; k++) if (E.hasTerm(p, k) && connectable(i, k)) return;
+    rotate(p); G.dirty = true;
   }
   function rotate(p) { p.o = p.t === 'bat' ? (p.o + 1) % 4 : (p.o + 1) % 2; }
 
@@ -247,27 +269,28 @@
     cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
     var tool = G.tool, p = G.st.cells[i];
     if (tool === 'wire') {
-      if (!p && !G.s.blocked[i]) { drag = { mode: 'add', last: i }; if (place(i, 'wire')) sfx('tick'); }
-      else if (p && p.t === 'wire' && !p.fixed) { drag = { mode: 'del', last: i }; removeAt(i); sfx('tick'); }
-      else tapCell(i, tool);
+      // 빈칸이면 바로 놓고, 전지·전구·전선에서 끌기 시작하면 거기서부터 잇는다. 끌지 않고 떼면 누른 것으로 본다
+      drag = { mode: 'add', last: i, tap: !!p };
+      if (!p) { if (G.s.blocked[i]) sfx('err'); else if (place(i, 'wire')) sfx('tick'); }
     } else if (tool === 'erase') { drag = { mode: 'era', last: i }; tapCell(i, tool); }
     else tapCell(i, tool);
   });
   cv.addEventListener('pointermove', function (e) {
-    if (!drag || !G) return; var q = pt(e), i = cellAt(q[0], q[1]); if (i < 0 || i === drag.last) return;
+    if (!drag || !G || G.ended) return; var q = pt(e), i = cellAt(q[0], q[1]); if (i < 0 || i === drag.last) return;
+    drag.tap = false;
     var w = G.s.w, x0 = drag.last % w, y0 = Math.floor(drag.last / w), x1 = i % w, y1 = Math.floor(i / w);
     var n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
     for (var k = 1; k <= n; k++) {
       var cxx = Math.round(x0 + (x1 - x0) * k / n), cyy = Math.round(y0 + (y1 - y0) * k / n), j = cyy * w + cxx;
       var p = G.st.cells[j];
+      if (drag.mode === 'add') { var pv = drag.at === undefined ? drag.last : drag.at, ds = [1, w, -1, -w].indexOf(j - pv); if (ds >= 0) { alignTo(pv, ds); alignTo(j, (ds + 2) % 4); } drag.at = j; }
       if (drag.mode === 'add' && !p && !G.s.blocked[j]) { if (place(j, 'wire', true)) sfx('tick'); }
-      else if (drag.mode === 'del' && p && p.t === 'wire' && !p.fixed) { removeAt(j); }
       else if (drag.mode === 'era' && p && !p.fixed) { removeAt(j); }
     }
     drag.last = i;
   });
   function endDrag() { drag = null; }
-  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('pointerup', function () { if (drag && drag.tap && G && !G.ended && G.mode === 'circuit') tapCell(drag.last, 'wire'); endDrag(); }); cv.addEventListener('pointercancel', endDrag);
   window.addEventListener('keydown', function (e) {
     if (scr !== 'game' || !G || G.mode !== 'circuit') return;
     var n = parseInt(e.key, 10); var ks = Object.keys(G.btn);
@@ -342,14 +365,16 @@
     $('res').classList.remove('hide');
   }
   function win() {
-    var nst;
+    var nst, tip = '';
     if (G.mode === 'circuit') {
-      nst = 1; if (G.time / G.timeMax >= .4) nst++; if (!G.hintUsed && used() <= G.s.par) nst++;
-    } else nst = Math.max(1, G.hearts);
+      nst = 1;
+      if (!G.hintUsed && used() <= G.s.par) nst++; else tip = G.hintUsed ? '힌트를 안 보면 별 하나 더!' : '부품을 ' + G.s.par + '개까지만 쓰면 별 하나 더!';
+      if (G.time / G.timeMax >= .4) nst++; else tip = '더 빨리 이으면 별 하나 더!';
+    } else { nst = Math.max(1, G.hearts); if (nst < 3) tip = '하트를 지키면 별을 더 받아요'; }
     save.stars[G.s.n] = Math.max(save.stars[G.s.n] || 0, nst); persist();
     sfx('win'); for (var k = 0; k < 40; k++) burst(L.bx + L.bw / 2, L.by + L.bh / 2, ['#ffd23f', '#7fe0ff', '#ff7ab0', '#9bff7a'][k % 4], 1, 380);
     var msgs = ['마을에 불이 들어왔어요!', '번쩍! 대성공이에요', '멋진 구조대원이에요', '전기가 힘차게 흘러요'];
-    endScreen(true, G.mode === 'safety' ? '안전 순찰 끝!' : '불이 켜졌어요!', msgs[(G.s.n + nst) % msgs.length], nst);
+    endScreen(true, G.mode === 'safety' ? '안전 순찰 끝!' : '불이 켜졌어요!', tip || msgs[(G.s.n + nst) % msgs.length], nst);
   }
   function fail(why) {
     sfx('fail');
@@ -370,12 +395,13 @@
     if (!best) return; safetyHit(best);
   }
   function safetyHit(it) {
+    var g0 = G;
     if (it.fixed) return;
     if (it.haz) {
       it.fixed = true; sfx('fix'); var p = itemPos(it); burst(p[0], p[1], '#7fffa0', 14); toast(MSG[it.k]);
-      if (G.items.every(function (x) { return !x.haz || x.fixed; })) setTimeout(function () { if (!G.ended) win(); }, 700);
+      if (G.items.every(function (x) { return !x.haz || x.fixed; })) setTimeout(function () { if (G === g0 && scr === 'game' && !G.ended) win(); }, 700);
     } else {
-      it.shk = .4; G.hearts--; sfx('err'); toast(it.k === 'fridge' ? '냉장고는 계속 켜 둬야 해요' : '지금 쓰고 있어요'); if (G.hearts <= 0) setTimeout(function () { if (!G.ended) fail('hearts'); }, 500);
+      it.shk = .4; G.hearts--; sfx('err'); toast(it.k === 'fridge' ? '냉장고는 계속 켜 둬야 해요' : '지금 쓰고 있어요'); if (G.hearts <= 0) setTimeout(function () { if (G === g0 && scr === 'game' && !G.ended) fail('hearts'); }, 500);
     }
   }
   function updSafety(dt, sdt) {
@@ -555,8 +581,8 @@
     G.items.forEach(function (it) {
       var p = itemPos(it), x = p[0] + (it.shk > 0 ? Math.sin(T * 60) * 5 : 0), y = p[1];
       drawItem(g, it.k, x, y, s, it.fixed);
-      if (it.haz && !it.fixed) {
-        var f = Math.max(0, it.fuse / it.max); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(x, y, s * .8, 0, 6.28); g.stroke();
+      if (it.haz && !it.fixed && it.fuse / it.max < .35) {
+        var f = Math.max(0, it.fuse / it.max / .35); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.arc(x, y, s * .8, 0, 6.28); g.stroke();
         g.strokeStyle = f > .5 ? '#7fff9a' : f > .25 ? '#ffd23f' : '#ff5a5a'; if (f < .25) g.globalAlpha = .5 + .5 * Math.sin(T * 16);
         g.beginPath(); g.arc(x, y, s * .8, -Math.PI / 2, -Math.PI / 2 + 6.283 * f); g.stroke(); g.globalAlpha = 1;
       }

@@ -8,7 +8,7 @@
   // ===== 1구역: 집 마을 =====
   c({ name: '첫 불빛', area: 0, time: 80, tags: [], F: ['.....', '^...t', '.....'], S: ['wwwww', '.....', 'wwwww'], inv: { wire: 12 } });
   c({ name: '전지 넣기', area: 0, time: 80, tags: [], F: ['.....', '....t', '.....'], S: ['wwwww', '^....', 'wwwww'], inv: { bat: 1, wire: 12 } });
-  c({ name: '딸깍 스위치', area: 0, time: 80, tags: ['스위치'], F: ['.......', '^.....t', '.......'], S: ['wwwowww', '.......', 'wwwwwww'], inv: { sw: 1, wire: 16 } });
+  c({ name: '딸깍 스위치', area: 0, time: 80, tags: ['스위치'], F: ['.......', '^.....t', '.......'], S: ['wwwowww', '.......', 'wwwwwww'], inv: { sw: 1, wire: 13 } });
   c({ name: '반짝 두 배', area: 0, time: 90, tags: ['직렬'], need: [3], F: ['.......', '......t', '.......'], S: ['wwwwwww', '^......', 'www<www'], inv: { bat: 2, wire: 16 } });
   c({ name: '두 집 한 줄', area: 0, time: 90, tags: ['직렬'], need: [1, 1], F: ['..T.T..', '^......', '.......'], S: ['ww.w.ww', '......w', 'wwwwwww'], inv: { wire: 18 } });
   c({ name: '두 집 환하게', area: 0, time: 100, tags: ['직렬', '밝기'], need: [2, 2], F: ['..T.T..', '.......', '.......'], S: ['ww.w.ww', '^.....w', 'www<www'], inv: { bat: 2, wire: 18 } });
@@ -17,8 +17,8 @@
     F: ['WWWWWW.', 'W....q.', '^.t..x.', 'W....W.', 'WWWWWW.'], S: ['.......', '..w....', '.......', '..w....', '.......'],
     toggle: [[5, 1]], inv: { wire: 3 } });
   c({ type: 'safety', name: '안전 순찰', area: 0, scene: 'room', tags: ['안전'], items: [
-    { k: 'octopus', x: .22, y: .62, haz: 1, fuse: 15 }, { k: 'emptylamp', x: .78, y: .36, haz: 1, fuse: 12 },
-    { k: 'charger', x: .5, y: .72, haz: 1, fuse: 10 }, { k: 'fridge', x: .1, y: .3 }, { k: 'readlamp', x: .56, y: .34 } ] });
+    { k: 'octopus', x: .26, y: .76, haz: 1, fuse: 17 }, { k: 'emptylamp', x: .82, y: .36, haz: 1, fuse: 14 },
+    { k: 'charger', x: .7, y: .76, haz: 1, fuse: 12 }, { k: 'fridge', x: .12, y: .3 }, { k: 'readlamp', x: .42, y: .34 } ] });
 
   // ===== 2구역: 가로등 거리 =====
   c({ name: '가로등 삼형제', area: 1, time: 100, tags: ['병렬'], need: [2, 2, 2], F: ['.........', '...t.t.t.', '.........'], S: ['wwwwwwww.', '^........', 'wwwwwwww.'], inv: { bat: 1, wire: 18 } });
@@ -54,10 +54,10 @@
   c({ name: '대관람차', area: 2, time: 130, tags: ['직렬', '병렬', '밝기'], need: [2, 2, 3],
     F: ['.....T.T.', '^..t.....', '.........'], S: ['wwwww.w.w', '........w', 'ww<wwwwww'], inv: { bat: 1, wire: 18 } });
   c({ type: 'safety', name: '안전 순찰', area: 2, scene: 'park', tags: ['안전', '절약'], items: [
-    { k: 'frayed', x: .16, y: .64, haz: 1, fuse: 13 }, { k: 'wetplug', x: .5, y: .72, haz: 1, fuse: 11 },
-    { k: 'charger', x: .84, y: .64, haz: 1, fuse: 9 }, { k: 'emptylamp', x: .3, y: .3, haz: 1, fuse: 8 },
-    { k: 'octopus', x: .7, y: .34, haz: 1, fuse: 7 }, { k: 'fridge', x: .08, y: .3 },
-    { k: 'tvwatch', x: .5, y: .3 }, { k: 'readlamp', x: .92, y: .34 } ] });
+    { k: 'frayed', x: .17, y: .62, haz: 1, fuse: 15 }, { k: 'wetplug', x: .52, y: .57, haz: 1, fuse: 13 },
+    { k: 'charger', x: .84, y: .64, haz: 1, fuse: 11 }, { k: 'emptylamp', x: .31, y: .27, haz: 1, fuse: 10 },
+    { k: 'octopus', x: .48, y: .86, haz: 1, fuse: 9 }, { k: 'fridge', x: .1, y: .25 },
+    { k: 'tvwatch', x: .56, y: .25 }, { k: 'readlamp', x: .82, y: .27 } ] });
 
   var api = { RAW: S, AREAS: A };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CR = Object.assign(root.CR || {}, { RAW: S, AREAS: A });
