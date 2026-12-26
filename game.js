@@ -141,6 +141,7 @@
   function goalText(s) {
     if (s.type === 'safety') return '위험하거나 전기를 낭비하는 곳을 눌러요';
     if (s.n === 1) return '전선을 끌어 전지와 전구를 이어요';
+    if (s.inv.sw) return '스위치를 넣고, 눌러서 전구를 켜요';
     if (s.prePieces.length) return '고장 난 곳을 찾아 고쳐요';
     if (s.fixedPieces.some(function (p) { return p.role === 'decoy'; })) return '빈 방 불은 끄고, 남은 방 불을 켜요';
     if (s.clips) return '전자석에 클립 ' + s.clips + '개를 붙여요';
